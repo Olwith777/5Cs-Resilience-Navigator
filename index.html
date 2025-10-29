@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The 5 C's Resilience Navigator</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Lucide Icons -->
+    <script type="module" src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0D9488; /* Strong Teal */
+            --accent: #F59E0B; /* Warm Amber */
+            --background-start: #f0fdfa; /* Very light teal background */
+            --background-end: #ecfdf5; /* Slightly lighter end */
+            --card-bg: #ffffff;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Subtle gradient background for visual appeal */
+            background-image: linear-gradient(to bottom right, var(--background-start), var(--background-end)); 
+            color: #111827; /* Darker text for readability */
+        }
+        .scroll-container {
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+        /* Custom scrollbar for aesthetics */
+        .scroll-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        .scroll-container::-webkit-scrollbar-thumb {
+            background-color: var(--primary);
+            border-radius: 4px;
+        }
+        /* Keyframe for card entrance */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .fade-in-up {
+            animation: fadeInUp 0.5s ease-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 sm:p-8">
+
+    <header class="text-center mb-8">
+        <h1 class="text-4xl sm:text-5xl font-extrabold text-gray-900 leading-tight">
+            The <span class="text-teal-600">5 C's</span> Resilience Navigator
+        </h1>
+        <p class="mt-2 text-lg text-gray-700">Actionable Guides for Self-Awareness & Resilience</p>
+    </header>
+
+    <!-- Selection Panel -->
+    <div class="max-w-4xl mx-auto bg-white p-6 rounded-2xl shadow-2xl border-t-4 border-teal-600 mb-8">
+        <h2 class="text-xl font-bold mb-4 text-gray-800 flex items-center">
+            <i data-lucide="compass" class="w-6 h-6 mr-2 text-teal-600"></i>
+            1. Select Your Context
+        </h2>
+
+        <!-- Stakeholder Selection -->
+        <div class="mb-6">
+            <label for="stakeholder" class="block text-sm font-semibold text-gray-700 mb-2">I am a:</label>
+            <select id="stakeholder" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-teal-500 focus:border-teal-500 transition duration-150 ease-in-out shadow-md bg-white text-gray-700">
+                <option value="" disabled selected>Select Your Role</option>
+                <option value="Parent/Guardian">Parent / Guardian</option>
+                <option value="Teacher">Teacher / Educator</option>
+                <option value="Youth Worker">Youth Worker / Counselor</option>
+            </select>
+        </div>
+
+        <!-- Age Group Selection -->
+        <div class="mb-4">
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Learner Age Group:</label>
+            <div class="grid grid-cols-3 gap-3">
+                <button data-age="3-7" class="age-btn p-3 rounded-xl border-2 border-gray-300 text-gray-700 font-medium hover:bg-teal-50 hover:border-teal-500 transition duration-200">
+                    👶 3-7 (Early Learners)
+                </button>
+                <button data-age="8-12" class="age-btn p-3 rounded-xl border-2 border-gray-300 text-gray-700 font-medium hover:bg-teal-50 hover:border-teal-500 transition duration-200">
+                    🎒 8-12 (Middle Childhood)
+                </button>
+                <button data-age="13-18" class="age-btn p-3 rounded-xl border-2 border-gray-300 text-gray-700 font-medium hover:bg-teal-50 hover:border-teal-500 transition duration-200">
+                    🚀 13-18 (Adolescence)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Panel -->
+    <div id="results-panel" class="max-w-4xl mx-auto hidden">
+        <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+            <i data-lucide="clipboard-list" class="w-7 h-7 mr-2 text-amber-500"></i>
+            2. Your Custom 5 C's Action Plan
+        </h2>
+
+        <div id="action-plan" class="scroll-container space-y-6">
+            <!-- 5 C's Cards will be injected here -->
+        </div>
+
+        <p class="mt-8 text-center text-sm text-gray-500">
+            **Tip:** These actions are based on principles of SEL, Mindfulness, and Trauma-Informed Care (TIC). Adapt them to your local culture and setting.
+        </p>
+    </div>
+
+    <!-- Instructions/Error Message -->
+    <div id="initial-message" class="max-w-xl mx-auto text-center p-8 bg-white rounded-xl shadow-lg">
+        <i data-lucide="mouse-pointer-2" class="w-10 h-10 mx-auto text-teal-600 mb-3"></i>
+        <p class="text-lg text-gray-600 font-medium">Please select your **Role** and the learner's **Age Group** above to generate your customized action plan.</p>
+    </div>
+
+    <!-- Modal for Detailed Info/Pop-up -->
+    <div id="info-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 hidden items-center justify-center p-4 z-50 transition-opacity duration-300">
+        <div class="bg-white rounded-xl shadow-2xl p-8 w-full max-w-md transform scale-100 transition-transform duration-300 border-t-4 border-amber-500">
+            <div class="flex justify-between items-center border-b pb-3 mb-4">
+                <h3 id="modal-title" class="text-xl font-bold text-teal-600"></h3>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 transition">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <p id="modal-content" class="text-gray-700 leading-relaxed"></p>
+            <div class="mt-6 text-right">
+                <button onclick="closeModal()" class="px-5 py-2 bg-teal-600 text-white font-semibold rounded-lg hover:bg-teal-700 transition duration-200 shadow-lg">
+                    Got It
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Data Structure for the 5 C's Framework (9 Combinations) ---
+        const frameworkData = {
+            "Parent/Guardian": {
+                "3-7": [
+                    { C: "Connect", title: "Rituals of Security", action: "Establish a 3-step routine (e.g., cuddle, song, kiss) for bedtime and separation to build safety and predictability.", rationale: "Young children rely on predictable routines (co-regulation) to regulate their stress response." },
+                    { C: "Chronicle", title: "Feelings Detective", action: "Use toys (like emotion dolls) or simple drawings to help them point to or name their feeling before they react. 'Mad or Sad?'", rationale: "Explicitly linking physical sensations/actions to an emotional word builds emotional vocabulary." },
+                    { C: "Calm", title: "Turtle Time-In", action: "Teach 'Turtle Breathing': When feelings are big, they tuck their head and arms in (like a turtle) and take 3 big 'slow-down' breaths.", rationale: "A simple, fun, body-based exercise that shifts focus from the stressor to internal control." },
+                    { C: "Choose", title: "Two Good Options", action: "When conflict arises, don't lecture. Offer two acceptable choices and have them pick. E.g., 'Do you want to put the blocks away now, or after your last story?'", rationale: "Gives them a sense of control (agency) and teaches responsible action within safe boundaries." },
+                    { C: "Cultivate", title: "Praise the Try", action: "Focus on praising effort and specific actions ('You kept trying that puzzle!') rather than traits ('You're smart').", rationale: "Builds a growth mindset: the belief that they can improve through effort, crucial for resilience." }
+                ],
+                "8-12": [
+                    { C: "Connect", title: "The 10-Minute Download", action: "Schedule 10 minutes daily where you listen to them talk about anything (no phones, no advice, just listening and validating their experience).", rationale: "Middle childhood needs validation and a secure base as social pressures increase. Listening without fixing builds trust." },
+                    { C: "Chronicle", title: "Track the Triggers", action: "Help them use a simple scale (1-10) to rate their feeling, then ask: 'What happened right before it went up?' to find emotional triggers.", rationale: "They can now link external events (triggers) to internal feelings and understand cause-and-effect." },
+                    { C: "Calm", title: "5-4-3-2-1 Grounding", action: "Teach them to use the technique: Name 5 things they see, 4 things they feel (touch), 3 things they hear, 2 things they smell, 1 thing they taste.", rationale: "A practical, discrete tool to interrupt anxiety and focus the mind on the present moment, promoting self-management." },
+                    { C: "Choose", title: "Consequence Mapping", action: "When facing a moral dilemma, sketch out a simple T-chart: What are the good/bad consequences of Option A vs. Option B?", rationale: "Appeals to their developing logic and moral reasoning, making decision-making concrete." },
+                    { C: "Cultivate", title: "Project Mastery", action: "Support a self-chosen, difficult project (e.g., learning a complex recipe, building a model) and celebrate the perseverance shown, not just the finished product.", rationale: "Mastery in a specific domain builds internal competence and self-efficacy, a key defense against risk factors." }
+                ],
+                "13-18": [
+                    { C: "Connect", title: "The Consultant Role", action: "Treat them like a competent peer. When they have a problem, ask: 'What solutions are you considering?' or 'How can I support you as you handle this?'", rationale: "Respecting their autonomy and ability to solve problems is vital for identity formation and trust." },
+                    { C: "Chronicle", title: "Values Filter", action: "Help them identify 3 core values (e.g., integrity, independence, justice). Use these values as a filter for tough choices and emotional reactions.", rationale: "Connects complex emotions and reactions to their identity and purpose, deepening self-awareness." },
+                    { C: "Calm", title: "Self-Directed PMR", action: "Introduce Progressive Muscle Relaxation (PMR) or self-guided mindfulness apps. The teen must choose the method and schedule the practice independently.", rationale: "They need sophisticated, self-directed tools for high-level stress management and coping with peer pressure." },
+                    { C: "Choose", title: "Future-Self Reflection", action: "Ask: 'Which choice moves you closer to the person you want to be in five years?' Use this question before they send a volatile text or make a risky social choice.", rationale: "Strengthens executive function by forcing reflection on long-term consequences and identity." },
+                    { C: "Cultivate", title: "Meaningful Contribution", action: "Encourage leadership roles, mentorship, or service projects. Acknowledging their positive impact on others builds self-worth and purpose.", rationale: "External contribution reinforces internal value, countering feelings of powerlessness or low self-esteem." }
+                ]
+            },
+            "Teacher": {
+                "3-7": [
+                    { C: "Connect", title: "Classroom Entry Ritual", action: "Implement a unique welcome ritual (high-five, special call-out, verbal check-in) for every child entering the room to ensure they feel seen and safe.", rationale: "A predictable, personal connection ritual immediately co-regulates and provides a sense of belonging in the group setting (TIC Principle: Safety)." },
+                    { C: "Chronicle", title: "Feeling Corner/Zones", action: "Use a visual chart (e.g., Zones of Regulation colors or simple emojis) and teach students to point to how they feel, normalizing all feelings.", rationale: "Provides a non-verbal tool for communication, reducing the need to act out feelings they cannot name." },
+                    { C: "Calm", title: "Quiet Table Breaks", action: "Designate a 'Quiet Table' or spot where any child can go (without asking permission) for 3 minutes to use sensory tools or take 3 deep breaths.", rationale: "Empowers the child with the *choice* and *voice* to self-regulate before the escalation (TIC Principle: Voice & Choice)." },
+                    { C: "Choose", title: "Pre-Correction/Rehearsal", action: "Before a known high-stress activity (e.g., line-up, transitions), explicitly model and practice the 'right' way to behave and the 'good choices' available.", rationale: "Proactive teaching reduces stress and anxiety by rehearsing appropriate behaviors and expectations." },
+                    { C: "Cultivate", title: "Mistakes are Data", action: "Celebrate 'good mistakes' where the child demonstrated persistence. Say, 'That didn't work, but what did you learn? That shows great effort!'", rationale: "Fosters a classroom culture of growth mindset, making the learning environment psychologically safe." }
+                ],
+                "8-12": [
+                    { C: "Connect", title: "Micro-Connections", action: "Aim for a brief, positive interaction (a smile, a compliment on a specific action, a quick question) with every student every day.", rationale: "Consistent, small acts of positive regard build a relationship safety net that encourages risk-taking and learning." },
+                    { C: "Chronicle", title: "Emotion Vocabulary Wall", action: "Display a broad range of feeling words beyond 'happy/sad' (e.g., frustrated, disappointed, anxious, proud) and use them in literature discussions and history lessons.", rationale: "Expands their emotional intelligence and social awareness by giving language to the complex feelings that drive behavior." },
+                    { C: "Calm", title: "Movement Micro-Breaks", action: "Integrate 30-second, full-body movements (e.g., 'shake out the sillies,' desk stretches) when attention flags or stress is visible.", rationale: "Addresses the neurological need to move and reset the nervous system, improving focus and self-management." },
+                    { C: "Choose", title: "Collaborative Problem-Solving", action: "When a classroom issue arises, guide the students through collaboratively generating solutions and voting on the best course of action.", rationale: "Models democratic, responsible decision-making and reinforces the feeling of mutual respect (TIC Principle: Collaboration)." },
+                    { C: "Cultivate", title: "The Strength Spotter", action: "Explicitly highlight non-academic strengths (e.g., persistence, kindness, leadership, creativity) in front of peers, linking those strengths to resilience.", rationale: "Builds a positive self-identity based on character, which is critical for resilience in the face of academic or social challenges." }
+                ],
+                "13-18": [
+                    { C: "Connect", title: "A 'What If' Open Door", action: "Instead of asking 'Is everything okay?', ask open-ended, low-pressure questions: 'What are you passionate about right now?' or 'What's the hardest part of being a student right now?'", rationale: "Respects their autonomy while signaling availability, fostering a non-judgmental adult-student relationship." },
+                    { C: "Chronicle", title: "Connect Feelings to Concepts", action: "In history, discuss the 'fear' or 'ambition' driving a historical figure. In literature, analyze the 'shame' or 'joy' of a character's actions.", rationale: "Integrates emotional literacy into academic content, making the skills relevant to their intellectual world." },
+                    { C: "Calm", title: "Scheduled Journaling/Reflection", action: "Dedicate the first 5 minutes of a class once a week to free-writing reflection or quiet breathing, making regulation a mandatory part of learning.", rationale: "Provides a structured outlet for complex internal emotional and social stress before they distract from learning." },
+                    { C: "Choose", title: "Ethical Debate & Perspective-Taking", action: "Present complex, real-world ethical dilemmas (e.g., data privacy, global warming) that require them to consider multiple social and ethical perspectives.", rationale: "Challenges their capacity for responsible decision-making by forcing them to practice social awareness and critical thinking." },
+                    { C: "Cultivate", title: "Mentorship/Peer Leadership", action: "Delegate tasks to students that involve mentoring younger peers or managing a class responsibility, giving them high-stakes, positive responsibility.", rationale: "Reinforces self-efficacy and identity by allowing them to see themselves as capable leaders and positive forces (TIC Principle: Empowerment)." }
+                ]
+            },
+            "Youth Worker": {
+                "3-7": [
+                    { C: "Connect", title: "Sensory Engagement", action: "Use a simple prop (e.g., a ball, puppet) to engage the child in play right away. Focus on non-verbal communication, like mirroring their movements.", rationale: "Establishes a safe, playful tone that bypasses potential fear or reluctance to verbally engage, essential for rapport building." },
+                    { C: "Chronicle", title: "Storytelling and Art", action: "Ask the child to draw or tell a story about a character who has a 'big feeling.' Discuss the character's feelings and what the character did next.", rationale: "Allows the child to project their feelings onto a third party, creating distance and safety for emotional processing." },
+                    { C: "Calm", title: "The Magic Reset Button", action: "Teach them a 'magic' spot on their hand or shoulder. When you press it, they 'reset' and take a quiet breath. The child decides where the spot is.", rationale: "Gives them a tangible tool they control, promoting agency in their regulation process." },
+                    { C: "Choose", title: "Role-Play Scenarios", action: "Use toys or puppets to act out a challenging situation (e.g., wanting a toy someone else has) and practice two different, good solutions.", rationale: "Allows them to practice responsible actions in a no-stakes, safe, imaginative environment." },
+                    { C: "Cultivate", title: "Celebrating Tiny Steps", action: "Focus on celebrating small victories in the session (e.g., 'You waited your turn!', 'You used your words!'). Keep a visual record (stickers/stars) of 'Can-Dos'.", rationale: "Builds momentum and positive association with self-management and emotional control." }
+                ],
+                "8-12": [
+                    { C: "Connect", title: "Shared Activity Time", action: "Start the session with a non-verbal, engaging activity (e.g., simple card game, collaborative drawing) to lower defenses before heavy conversation.", rationale: "Reduces anxiety related to 'being talked to' and allows connection to form naturally through shared experience." },
+                    { C: "Chronicle", title: "The Feeling Wheel", action: "Use a detailed emotion wheel to help them identify nuanced feelings (e.g., moving beyond 'bad' to 'lonely' or 'frustrated').", rationale: "Expands their capacity for introspection and precision in emotional labeling, necessary for accurate self-awareness." },
+                    { C: "Calm", title: "Guided Imagery", action: "Use a guided script to take them to a 'safe place' in their mind (e.g., a favorite beach, a cozy room), incorporating all five senses in the imagery.", rationale: "Teaches a deep-level relaxation and stress reduction technique that uses the imagination, a highly developed skill in this age group." },
+                    { C: "Choose", title: "Values-Based Goal Setting", action: "Help them set a small, weekly goal (e.g., 'I will use my Calm tool once this week') and check in on how that choice aligns with their values.", rationale: "Translates abstract concepts (values) into concrete, responsible, and achievable behavioral goals." },
+                    { C: "Cultivate", title: "The Resilience Story", action: "Ask them to recount a time they overcame a challenge. Highlight the specific strengths (bravery, persistence) they used to succeed.", rationale: "Frames past difficulties as evidence of current resilience, building hope and self-efficacy (TIC Principle: Empowerment)." }
+                ],
+                "13-18": [
+                    { C: "Connect", title: "Agenda Setting", action: "Allow the youth to decide the focus and direction of the session. Ask, 'What's important for us to talk about today?'", rationale: "Honors their autonomy and sense of control, which is essential for engagement and therapeutic alliance." },
+                    { C: "Chronicle", title: "Cognitive Reframing", action: "When they express a negative self-belief ('I always fail'), help them challenge the thought: 'Is that 100% true? What's another way to see this?'", rationale: "Targets the complex negative thought patterns common in adolescence, directly improving self-awareness and self-talk." },
+                    { C: "Calm", title: "Mindfulness of Breath", action: "Teach simple 'anchor' techniques (e.g., focusing on the feeling of the breath entering and leaving the nose) to interrupt rumination and anxiety spirals.", rationale: "Provides a powerful tool to manage high-intensity emotional states and stress related to academics and social life." },
+                    { C: "Choose", title: "Social Impact Analysis", action: "Discuss how their behavior (online or in-person) impacts their personal brand, future opportunities, and community perception.", rationale: "Appeals to their sense of social responsibility and future orientation, driving responsible decision-making." },
+                    { C: "Cultivate", title: "Focus on Advocacy", action: "Encourage them to identify a cause they care about and take an action, no matter how small, to support it (e.g., writing a letter, organizing a small group).", rationale: "Channels their energy into positive contribution, strengthening their identity as a capable and influential member of society." }
+                ]
+            }
+        };
+
+        let selectedStakeholder = null;
+        let selectedAge = null;
+
+        // --- Utility Functions ---
+
+        function openModal(title, content) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-content').textContent = content;
+            document.getElementById('info-modal').classList.remove('hidden');
+            document.getElementById('info-modal').classList.add('flex');
+            // Accessibility focus lock
+            document.getElementById('info-modal').focus();
+        }
+
+        function closeModal() {
+            document.getElementById('info-modal').classList.add('hidden');
+            document.getElementById('info-modal').classList.remove('flex');
+        }
+
+        function handleSelection() {
+            if (selectedStakeholder && selectedAge) {
+                // Hide initial message and show results
+                document.getElementById('initial-message').classList.add('hidden');
+                document.getElementById('results-panel').classList.remove('hidden');
+
+                const data = frameworkData[selectedStakeholder][selectedAge];
+                renderActionPlan(data);
+            } else {
+                document.getElementById('results-panel').classList.add('hidden');
+                document.getElementById('initial-message').classList.remove('hidden');
+            }
+        }
+
+        // --- Rendering Function ---
+
+        function renderActionPlan(data) {
+            const container = document.getElementById('action-plan');
+            container.innerHTML = ''; // Clear previous content
+
+            // UPDATED: Helper for vibrant, distinct icon colors
+            const iconColors = {
+                "Connect": "text-purple-600", // Relationships/Bonding
+                "Chronicle": "text-orange-500", // Awareness/Insight
+                "Calm": "text-emerald-500", // Regulation/Nature
+                "Choose": "text-sky-500", // Clarity/Decision
+                "Cultivate": "text-rose-500", // Growth/Passion
+            };
+
+            const iconMap = {
+                "Connect": "users",
+                "Chronicle": "brain",
+                "Calm": "cloud-lightning", // Used lightning to signify clearing the storm/mind
+                "Choose": "gantt-chart", // Represents planning/decision tree
+                "Cultivate": "leaf", // Represents growth/flourishing
+            }
+
+            data.forEach((item, index) => {
+                const card = document.createElement('div');
+                // Updated styling: Deeper shadow and slightly raised effect on hover
+                card.className = `fade-in-up bg-white rounded-xl shadow-lg p-6 border-l-4 ${iconColors[item.C].replace('text-', 'border-')} transform hover:shadow-xl transition duration-300 hover:scale-[1.01]`;
+                card.style.animationDelay = `${index * 0.1}s`;
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-extrabold ${iconColors[item.C]} flex items-center">
+                            <i data-lucide="${iconMap[item.C]}" class="w-6 h-6 mr-2"></i>
+                            ${item.C} - ${item.title}
+                        </h3>
+                        <button data-title="${item.C} Rationale" data-content="${item.rationale}" class="info-btn p-2 rounded-full bg-gray-100 hover:bg-amber-100 text-gray-500 hover:text-amber-600 transition duration-200" title="View Rationale">
+                            <i data-lucide="info" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                    <p class="text-gray-700 mt-2 font-medium">${item.action}</p>
+                `;
+                container.appendChild(card);
+            });
+            // Re-render lucide icons after injecting HTML
+            lucide.createIcons();
+
+            // Attach modal listeners to new buttons
+            container.querySelectorAll('.info-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const title = e.currentTarget.dataset.title;
+                    const content = e.currentTarget.dataset.content;
+                    openModal(title, content);
+                });
+            });
+        }
+
+        // --- Event Listeners and Initialization ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize Lucide Icons
+            lucide.createIcons();
+
+            // Stakeholder Selection Logic
+            document.getElementById('stakeholder').addEventListener('change', (e) => {
+                selectedStakeholder = e.target.value;
+                handleSelection();
+            });
+
+            // Age Group Selection Logic
+            document.querySelectorAll('.age-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    // Update visual selection state
+                    document.querySelectorAll('.age-btn').forEach(btn => {
+                        btn.classList.remove('bg-teal-600', 'text-white', 'border-teal-600');
+                        btn.classList.add('border-gray-300', 'text-gray-700');
+                    });
+                    e.currentTarget.classList.add('bg-teal-600', 'text-white', 'border-teal-600');
+                    e.currentTarget.classList.remove('border-gray-300', 'text-gray-700');
+
+                    selectedAge = e.currentTarget.dataset.age;
+                    handleSelection();
+                });
+            });
+
+            // Initialize logic based on initial state (which is empty)
+            handleSelection();
+        });
+    </script>
+
+</body>
+</html>
